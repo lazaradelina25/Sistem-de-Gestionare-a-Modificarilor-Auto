@@ -23,11 +23,10 @@ Sample data used across all stages:
 
 ## How to run
 
-cd frontend
-npm install
-npm run dev
+cd backend && npm install && npm run dev
+cd frontend && npm install && npm run dev
 
-Apoi deschide adresa afișată în terminal (http://localhost:5173)[cite: 20].
+Apoi deschide adresa afișată în terminal (http://localhost:5173).
 
 ## AI usage
 
@@ -40,10 +39,15 @@ Details per stage: see the ai-log/ folder.
 ## Status
 
 - [x] Stage 1: static mockup
-- [x] Stage 2: data logic in JavaScript[cite: 9]
-- [x] Stage 3: Vite and React project[cite: 20]
-- [x] Stage 4: components rendered from data[cite: 12]
-- [x] Stage 5: local state and events[cite: 12]
+- [x] Stage 2: data logic in JavaScript
+- [x] Stage 3: Vite and React project
+- [x] Stage 4: components rendered from data
+- [x] Stage 5: local state and events
+- [x] Stage 6: data from a mock API
+- [x] Stage 7: form and validation
+- [x] Stage 8: routing and detail page
+- [x] Stage 9: own backend with Express
+- [ ] Stage 10: MariaDB and full CRUD
 
 ## Stage 5 checklist
 
@@ -64,11 +68,6 @@ The list is served by json-server from db.json. The app fetches it on load and s
 npm run api    # terminal 1, http://localhost:3001
 npm run dev    # terminal 2, http://localhost:5173
 
-## Status
-- [x] Stage 5: local state and events
-- [x] Stage 6: data from a mock API
-- [ ] Stage 7: form and validation
-
 ## Stage 7: form and validation
 Tasks/Interventions can be added from the page. The form is controlled and validated, and every change (add, toggle, delete) goes to the API before it shows up in the list.
 
@@ -88,11 +87,6 @@ Tasks/Interventions can be added from the page. The form is controlled and valid
 ## Stage 8: routing and detail page
 Three pages behind React Router: the list, a detail page at `/interventii/:id`, and an about page, plus a 404 page. Component styles moved to CSS Modules.
 
-## Status
-[x] Stage 7: form and validation
-[x] Stage 8: routing and detail page
-[ ] Stage 9: own backend with Express
-
 ## Stage 8 checklist
 
 | Req | Description | File(s) | Action / Evidence |
@@ -105,3 +99,18 @@ Three pages behind React Router: the list, a detail page at `/interventii/:id`, 
 | S8-R6 | data-testid & route match tw.json | Layout.jsx, Card, Pages | data-testid="nav", "detail", "not-found" |
 | S8-R7 | README Stage 8 section + AI log | README.md, ai-log/etapa-08.md | updated |
 | S8-R8 | Commit pushed | Git history | commit pushed |
+
+## Stage 9: own backend
+json-server is gone. The API is an Express server in backend/, with REST routes, server side validation and CORS. Data is still kept in memory and resets on restart.
+
+## Stage 9 checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S9-R1 | npm run dev in backend/ starts the API on 3001 | backend/package.json, server.js | run it, open /health |
+| S9-R2 | all five routes answer with the right codes | backend/src/routes/interventii.js | curl commands from README |
+| S9-R3 | invalid data returns 400 with a clear message | backend/src/validation.js | POST with empty title |
+| S9-R4 | React app works with json-server removed | frontend/package.json, api.js | stop everything but backend |
+| S9-R5 | no CORS errors in the browser console | backend/src/app.js (cors) | open console |
+| S9-R6 | README Stage 9 section + AI log | README.md, ai-log/etapa-09.md | read |
+| S9-R7 | commit "Stage 9" pushed | commit history | link to the commit |

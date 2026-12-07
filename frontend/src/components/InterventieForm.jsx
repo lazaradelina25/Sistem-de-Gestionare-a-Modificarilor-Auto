@@ -1,60 +1,45 @@
 import { useState } from "react";
-
-const CATEGORII = [
-  { value: "mentenanta", label: "Mentenanță" },
-  { value: "reparatie", label: "Reparație" },
-  { value: "tuning", label: "Tuning / Modificare" },
-];
-
-const TITLU_MAX = 100;
+import { CATEGORII } from "../constants.js";
+import styles from "./InterventieForm.module.css";
 
 export default function InterventieForm({ onAdd }) {
   const [titlu, setTitlu] = useState("");
-  const [categorie, setCategorie] = useState("mentenanta");
-  const [eroare, setEroare] = useState("");
-  const [trimite, setTrimite] = useState(false);
-
-  function valideaza() {
-    const t = titlu.trim();
-    if (t === "") return "Titlul intervenției este obligatoriu.";
-    if (t.length > TITLU_MAX) return `Titlul are maximum ${TITLU_MAX} de caractere.`;
-    return "";
-  }
+  const [categorie, setCategorie] = useState(CATEGORII[0].value);
+  const [formError, setFormError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
-    const mesaj = valideaza();
-    if (mesaj) {
-      setEroare(mesaj);
+    const curatat = titlu.trim();
+    if (!curatat) {
+      setFormError("Titlul este obligatoriu.");
       return;
     }
 
-    setEroare("");
-    setTrimite(true);
-
+    setFormError("");
+    setSubmitting(true);
     try {
-      await onAdd({ titlu: titlu.trim(), categorie, gata: false });
+      await onAdd({ titlu: curatat, categorie, gata: false });
       setTitlu("");
-      setCategorie("mentenanta");
+      setCategorie(CATEGORII[0].value);
     } catch (err) {
-      setEroare(err.message);
+      setFormError(err.message);
     } finally {
-      setTrimite(false);
+      setSubmitting(false);
     }
   }
 
   return (
-    <form className="task-form" onSubmit={handleSubmit} noValidate data-testid="form">
+    <form className={styles.form} onSubmit={handleSubmit} data-testid="form" noValidate>
       <label>
-        Titlu intervenție
+        Titlu
         <input
           type="text"
           value={titlu}
           onChange={(e) => setTitlu(e.target.value)}
-          placeholder="Ex: Schimb ulei și filtru"
-          maxLength={TITLU_MAX}
-          aria-invalid={Boolean(eroare)}
-          data-testid="form-title"
+          placeholder="Ex: Schimb ulei și filtre"
+          aria-invalid={Boolean(formError)}
+          data-testid="title-input"
         />
       </label>
 
@@ -63,24 +48,24 @@ export default function InterventieForm({ onAdd }) {
         <select
           value={categorie}
           onChange={(e) => setCategorie(e.target.value)}
-          data-testid="form-categorie"
+          data-testid="category-select"
         >
-          {CATEGORII.map((c) => (
-            <option key={c.value} value={c.value}>
-              {c.label}
+          {CATEGORII.map((cat) => (
+            <option key={cat.value} value={cat.value}>
+              {cat.label}
             </option>
           ))}
         </select>
       </label>
 
-      {eroare && (
+      {formError && (
         <p className="error" data-testid="form-error">
-          {eroare}
+          {formError}
         </p>
       )}
 
-      <button type="submit" disabled={trimite} data-testid="form-submit">
-        {trimite ? "Se salvează..." : "Adaugă intervenție"}
+      <button type="submit" className="btn" disabled={submitting} data-testid="submit-btn">
+        {submitting ? "Se adaugă..." : "Adaugă"}
       </button>
     </form>
   );

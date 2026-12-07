@@ -1,16 +1,17 @@
 import InterventieCard from "./InterventieCard.jsx";
+import styles from "./InterventieList.module.css";
 
 export default function InterventieList({ interventii, onToggle, onDelete }) {
   if (interventii.length === 0) {
     return (
       <p className="empty" data-testid="empty">
-        Nu există nicio intervenție înregistrată.
+        Nu există nicio intervenție.
       </p>
     );
   }
 
   return (
-    <ul className="task-list">
+    <ul className={styles.list}>
       {interventii.map((item) => (
         <InterventieCard
           key={item.id}

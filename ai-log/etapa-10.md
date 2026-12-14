@@ -1,9 +1,5 @@
 # Jurnal AI - Etapa 10
 
-## Prompturi folosite
-- "buna! poti sa ma ajuti sa continui? nu mai stiu unde am ramas"
-- "ok, merge bine, acum hai sa l punem pe github"
-
 ## Rezultate și ajustări
 - Am creat schema SQL (`database/schema.sql`) cu 3 tabele (`users`, `categorii`, `interventii`) și chei străine (`ON DELETE CASCADE`, `ON DELETE SET NULL`).
 - Am configurat containerul MariaDB prin `docker-compose.yml` și fișierele `.env.example`.

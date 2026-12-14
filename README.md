@@ -49,6 +49,8 @@ Details per stage: see the ai-log/ folder.
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose
 
 ## Stage 5 checklist
 
@@ -133,3 +135,21 @@ Data moved from memory to a MariaDB database in Docker (`database/schema.sql`, `
 | S10-R7 | detail page edits and deletes items with confirmation | InterventieDetaliuPage.jsx | edit fields and delete from detail page |
 | S10-R8 | README Stage 10 section + AI log (no .env committed) | README.md, ai-log/etapa-10.md, .gitignore | check git status and GitHub repo |
 | S10-R9 | commit "Stage 10: MariaDB and full CRUD" pushed | commit history | check GitHub commits |
+
+## Stage 11: authentication
+
+Register and login with hashed passwords and JWT. Every intervention belongs to a user, and the user id always comes from the token, never from the request body. Demo accounts: `ana@sistemauto.local` and `bogdan@sistemauto.local`, password `parola123`.
+
+## Stage 11 checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S11-R1 | register creates an account; password stored only as a bcrypt hash | backend/src/routes/auth.js | SELECT parola_hash FROM users |
+| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | backend/src/routes/auth.js | wrong password, unknown email |
+| S11-R3 | protected route returns 401 without token | backend/src/app.js, middleware/auth.js | curl without header |
+| S11-R4 | two users see different lists | backend/src/routes/interventii.js (req.user.id) | log in as Ana, then Bogdan |
+| S11-R5 | another user's item gives 404 on read, update and delete | backend/src/routes/interventii.js (loadInterventie) | curl with Ana's token on Bogdan's id |
+| S11-R6 | user_id comes only from req.user.id | backend/src/routes/interventii.js | search for DEMO_USER_ID, req.body.user_id |
+| S11-R7 | refresh keeps the session, logout closes it | frontend/src/auth/AuthContext.jsx | refresh, then Ieșire |
+| S11-R8 | README Stage 11 section + AI log | README.md, ai-log/etapa-11.md | read |
+| S11-R9 | commit "Stage 11: authentication with JWT" pushed | commit history | check GitHub commits |

@@ -44,11 +44,14 @@ INSERT INTO categorii (nume) VALUES
   ('Modificare'),
   ('Tuning');
 
-INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'Utilizator Demo', 'demo@sistemauto.local', 'not-set-until-s11');
+-- Utilizatori demo, parola pentru amândoi: parola123 (hash bcrypt, cost 10)
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+  (1, 'Ana Demo', 'ana@sistemauto.local', '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC'),
+  (2, 'Bogdan Demo', 'bogdan@sistemauto.local', '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC');
 
 INSERT INTO interventii (user_id, categorie_id, titlu, gata, prioritate) VALUES
   (1, 1, 'Schimb filtru aer și ulei', FALSE, 'mare'),
   (1, 2, 'Înlocuire plăcuțe frână', TRUE, 'medie'),
   (1, 3, 'Instalare suspensie sport', FALSE, 'mica'),
-  (1, NULL, 'Verificare generală înainte de drum', FALSE, 'medie');
+  (2, 4, 'Resoftare Stage 1', FALSE, 'mare'),
+  (2, NULL, 'Verificare generală înainte de drum', FALSE, 'medie');

@@ -1,63 +1,99 @@
 import { Router } from "express";
+import { pool } from "../db.js";
 import { parseId, valideazaInterventie } from "../validation.js";
 
 const router = Router();
+const DEMO_USER_ID = 1;
 
-let interventii = [
-  { id: 1, titlu: "Schimb filtru aer și ulei", gata: false, categorie: "mentenanta" },
-  { id: 2, titlu: "Înlocuire plăcuțe frână", gata: true, categorie: "reparatie" },
-  { id: 3, titlu: "Instalare suspensie sport", gata: false, categorie: "modificare" }
-];
-let nextId = 4;
+const SELECT_INTERVENTIE = `
+  SELECT t.id, t.titlu, t.gata, t.prioritate, t.categorie_id,
+         c.nume AS categorie_nume, t.created_at
+  FROM interventii t
+  LEFT JOIN categorii c ON c.id = t.categorie_id
+`;
 
-function gasesteIndex(req, res) {
+function mapInterventie(row) {
+  return { ...row, gata: Boolean(row.gata) };
+}
+
+async function getInterventie(id, userId) {
+  const [rows] = await pool.query(
+    `${SELECT_INTERVENTIE} WHERE t.id = ? AND t.user_id = ?`,
+    [id, userId]
+  );
+  return rows.length ? mapInterventie(rows[0]) : null;
+}
+
+async function loadInterventie(req, res) {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: "Id invalid" });
-    return -1;
+    return null;
   }
-  const index = interventii.findIndex((t) => t.id === id);
-  if (index === -1) {
+  const item = await getInterventie(id, DEMO_USER_ID);
+  if (!item) {
     res.status(404).json({ error: "Intervenția nu există" });
+    return null;
   }
-  return index;
+  return item;
 }
 
-router.get("/", (req, res) => {
-  res.json(interventii);
+router.get("/", async (req, res) => {
+  const [rows] = await pool.query(
+    `${SELECT_INTERVENTIE} WHERE t.user_id = ? ORDER BY t.gata ASC, t.created_at DESC, t.id DESC`,
+    [DEMO_USER_ID]
+  );
+  res.json(rows.map(mapInterventie));
 });
 
-router.get("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  res.json(interventii[index]);
+router.get("/:id", async (req, res) => {
+  const item = await loadInterventie(req, res);
+  if (item) res.json(item);
 });
 
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const { erori, date } = valideazaInterventie(req.body ?? {});
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  const nouaInterventie = { id: nextId++, ...date };
-  interventii.push(nouaInterventie);
-  res.status(201).json(nouaInterventie);
+  const [result] = await pool.query(
+    `INSERT INTO interventii (user_id, categorie_id, titlu, gata, prioritate) VALUES (?, ?, ?, ?, ?)`,
+    [DEMO_USER_ID, date.categorie_id, date.titlu, date.gata, date.prioritate]
+  );
+  res.status(201).json(await getInterventie(result.insertId, DEMO_USER_ID));
 });
 
-router.patch("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
+router.patch("/:id", async (req, res) => {
+  const item = await loadInterventie(req, res);
+  if (!item) return;
+
   const { erori, date } = valideazaInterventie(req.body ?? {}, { partial: true });
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  interventii[index] = { ...interventii[index], ...date };
-  res.json(interventii[index]);
+
+  const coloane = Object.keys(date);
+  if (coloane.length === 0) {
+    return res.status(400).json({ error: "Nimic de actualizat" });
+  }
+
+  const set = coloane.map((col) => `${col} = ?`).join(", ");
+  await pool.query(
+    `UPDATE interventii SET ${set} WHERE id = ? AND user_id = ?`,
+    [...coloane.map((col) => date[col]), item.id, DEMO_USER_ID]
+  );
+
+  res.json(await getInterventie(item.id, DEMO_USER_ID));
 });
 
-router.delete("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  interventii.splice(index, 1);
+router.delete("/:id", async (req, res) => {
+  const item = await loadInterventie(req, res);
+  if (!item) return;
+
+  await pool.query("DELETE FROM interventii WHERE id = ? AND user_id = ?", [
+    item.id,
+    DEMO_USER_ID,
+  ]);
   res.status(204).end();
 });
 

@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
-import { ETICHETE_CATEGORIE } from "../constants.js";
+import { ETICHETE_PRIORITATE } from "../constants.js";
 import styles from "./InterventieCard.module.css";
 
 export default function InterventieCard({ interventie, onToggle, onDelete }) {
-  const eticheta = ETICHETE_CATEGORIE[interventie.categorie] ?? interventie.categorie;
-  const badgeClass = interventie.categorie
-    ? `badge badge-${String(interventie.categorie).toLowerCase()}`
+  const eticheta = ETICHETE_PRIORITATE[interventie.prioritate] ?? interventie.prioritate;
+  const badgeClass = interventie.prioritate
+    ? `badge badge-${String(interventie.prioritate).toLowerCase()}`
     : "badge";
 
   return (
@@ -30,8 +30,11 @@ export default function InterventieCard({ interventie, onToggle, onDelete }) {
           >
             {interventie.titlu}
           </Link>
-          {interventie.categorie && (
+          {interventie.prioritate && (
             <span className={badgeClass}>{eticheta}</span>
+          )}
+          {interventie.categorie_nume && (
+            <span className={styles.categorie}>{interventie.categorie_nume}</span>
           )}
         </div>
       </div>

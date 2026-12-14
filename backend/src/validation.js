@@ -1,4 +1,4 @@
-export const CATEGORII = ["mentenanta", "reparatie", "modificare", "Tuning"];
+export const PRIORITATI = ["mica", "medie", "mare"];
 const TITLU_MAX = 100;
 
 export function valideazaInterventie(body, { partial = false } = {}) {
@@ -15,12 +15,12 @@ export function valideazaInterventie(body, { partial = false } = {}) {
     }
   }
 
-  if (!partial || body.categorie !== undefined) {
-    const c = body.categorie ?? "mentenanta";
-    if (!CATEGORII.includes(c)) {
-      erori.push(`categorie trebuie să fie una din: ${CATEGORII.join(", ")}`);
+  if (!partial || body.prioritate !== undefined) {
+    const p = body.prioritate ?? "medie";
+    if (!PRIORITATI.includes(p)) {
+      erori.push(`prioritate trebuie să fie una din: ${PRIORITATI.join(", ")}`);
     } else {
-      date.categorie = c;
+      date.prioritate = p;
     }
   }
 
@@ -32,6 +32,15 @@ export function valideazaInterventie(body, { partial = false } = {}) {
     }
   } else if (!partial) {
     date.gata = false;
+  }
+
+  if (!partial || body.categorie_id !== undefined) {
+    const c = body.categorie_id ?? null;
+    if (c !== null && (!Number.isInteger(c) || c <= 0)) {
+      erori.push("categorie_id trebuie să fie un id valid sau null");
+    } else {
+      date.categorie_id = c;
+    }
   }
 
   return { erori, date };

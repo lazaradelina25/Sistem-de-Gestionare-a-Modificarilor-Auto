@@ -4,6 +4,7 @@ import InterventieForm from "../components/InterventieForm.jsx";
 import {
   createInterventie,
   deleteInterventie,
+  fetchCategorii,
   fetchInterventii,
   updateInterventie,
 } from "../api.js";
@@ -11,6 +12,7 @@ import styles from "./InterventiiPage.module.css";
 
 export default function InterventiiPage() {
   const [interventii, setInterventii] = useState([]);
+  const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -18,8 +20,14 @@ export default function InterventiiPage() {
     let ignore = false;
     async function load() {
       try {
-        const data = await fetchInterventii();
-        if (!ignore) setInterventii(data);
+        const [dateInterventii, dateCategorii] = await Promise.all([
+          fetchInterventii(),
+          fetchCategorii(),
+        ]);
+        if (!ignore) {
+          setInterventii(dateInterventii);
+          setCategorii(dateCategorii);
+        }
       } catch (err) {
         if (!ignore) setError(err.message);
       } finally {
@@ -32,9 +40,9 @@ export default function InterventiiPage() {
     };
   }, []);
 
-  async function handleAdd(nouaInterventie) {
-    const creat = await createInterventie(nouaInterventie);
-    setInterventii((prev) => [...prev, creat]);
+  async function handleAdd(item) {
+    const creat = await createInterventie(item);
+    setInterventii((prev) => [creat, ...prev]);
   }
 
   async function handleToggle(id) {
@@ -63,7 +71,7 @@ export default function InterventiiPage() {
     <div className={styles.grid}>
       <section className="panel">
         <h2>Adaugă intervenție</h2>
-        <InterventieForm onAdd={handleAdd} />
+        <InterventieForm categorii={categorii} onSubmit={handleAdd} />
       </section>
       <section className="panel">
         <h2>Intervențiile mele</h2>

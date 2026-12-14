@@ -23,8 +23,9 @@ Sample data used across all stages:
 
 ## How to run
 
-cd backend && npm install && npm run dev
-cd frontend && npm install && npm run dev
+    docker compose up -d
+    cd backend && npm install && npm run dev
+    cd frontend && npm install && npm run dev
 
 Apoi deschide adresa afișată în terminal (http://localhost:5173).
 
@@ -47,7 +48,7 @@ Details per stage: see the ai-log/ folder.
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
-- [ ] Stage 10: MariaDB and full CRUD
+- [x] Stage 10: MariaDB and full CRUD
 
 ## Stage 5 checklist
 
@@ -65,8 +66,8 @@ Details per stage: see the ai-log/ folder.
 ## Stage 6: data from a mock API
 The list is served by json-server from db.json. The app fetches it on load and shows a loading state and an error state.
 
-npm run api    # terminal 1, http://localhost:3001
-npm run dev    # terminal 2, http://localhost:5173
+    npm run api    # terminal 1, http://localhost:3001
+    npm run dev    # terminal 2, http://localhost:5173
 
 ## Stage 7: form and validation
 Tasks/Interventions can be added from the page. The form is controlled and validated, and every change (add, toggle, delete) goes to the API before it shows up in the list.
@@ -114,3 +115,21 @@ json-server is gone. The API is an Express server in backend/, with REST routes,
 | S9-R5 | no CORS errors in the browser console | backend/src/app.js (cors) | open console |
 | S9-R6 | README Stage 9 section + AI log | README.md, ai-log/etapa-09.md | read |
 | S9-R7 | commit "Stage 9" pushed | commit history | link to the commit |
+
+## Stage 10: MariaDB and full CRUD
+
+Data moved from memory to a MariaDB database in Docker (`database/schema.sql`, `docker-compose.yml`), with three tables (`users`, `categorii`, `interventii`). Categories are stored in their own table (`GET /categorii`), and the detail page supports editing and deleting items.
+
+## Stage 10 checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S10-R1 | docker compose up -d starts MariaDB and loads schema | docker-compose.yml, database/schema.sql | docker compose ps (healthy) |
+| S10-R2 | backend connects via pool using .env | backend/src/db.js, backend/.env.example | npm run dev prints "Conectat la MariaDB" |
+| S10-R3 | GET /categorii returns seeded categories | backend/src/routes/categorii.js | open http://localhost:3001/categorii |
+| S10-R4 | all CRUD routes use parameterized SQL and JOIN | backend/src/routes/interventii.js | add, toggle, edit, delete + restart API |
+| S10-R5 | invalid foreign key returns HTTP 400 | backend/src/app.js | POST with nonexistent categorie_id |
+| S10-R6 | frontend form loads categories and saves categorie_id | InterventiiPage.jsx, InterventieForm.jsx | add item with category, refresh |
+| S10-R7 | detail page edits and deletes items with confirmation | InterventieDetaliuPage.jsx | edit fields and delete from detail page |
+| S10-R8 | README Stage 10 section + AI log (no .env committed) | README.md, ai-log/etapa-10.md, .gitignore | check git status and GitHub repo |
+| S10-R9 | commit "Stage 10: MariaDB and full CRUD" pushed | commit history | check GitHub commits |

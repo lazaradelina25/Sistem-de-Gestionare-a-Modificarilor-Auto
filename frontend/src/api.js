@@ -25,6 +25,10 @@ export function fetchInterventie(id) {
   return request(`/interventii/${id}`);
 }
 
+export function fetchCategorii() {
+  return request("/categorii");
+}
+
 export function createInterventie(interventie) {
   return request("/interventii", {
     method: "POST",
